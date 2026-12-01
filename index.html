@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OOTP Tools</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one control strip, then two panels: what today's pitches cost today, and how rested he is on the days after. */
+:root{
+  --bg:#f3f5f6; --panel:#ffffff; --ink:#16212b; --muted:#5d6b78; --line:#d9dfe4; --soft:#eaeef1;
+  --accent:#0f6f7c; --accent-ink:#ffffff;
+  --ok:#1f8a5b; --warn:#b7791f; --bad:#c0392b;
+  --okbg:#1f8a5b1f; --warnbg:#b7791f26; --badbg:#c0392b26;
+  --display:'Space Grotesk','Inter',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#10161b; --panel:#182129; --ink:#e6edf2; --muted:#93a2af; --line:#2a3742; --soft:#202b34;
+  --accent:#4fc3d1; --accent-ink:#06262b;
+  --ok:#4ccf93; --warn:#e3b04b; --bad:#ef6f5e;
+  --okbg:#4ccf9326; --warnbg:#e3b04b2b; --badbg:#ef6f5e2e; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#10161b; --panel:#182129; --ink:#e6edf2; --muted:#93a2af; --line:#2a3742; --soft:#202b34;
+  --accent:#4fc3d1; --accent-ink:#06262b;
+  --ok:#4ccf93; --warn:#e3b04b; --bad:#ef6f5e;
+  --okbg:#4ccf9326; --warnbg:#e3b04b2b; --badbg:#ef6f5e2e; color-scheme:dark }
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 40px}
+h1{font-family:var(--display);font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+.tools{display:grid;gap:12px}
+a.tool{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--ink)}
+a.tool:hover{border-color:var(--accent)}
+a.tool h2{font-family:var(--display);font-size:18px;margin:0 0 4px;color:var(--accent)}
+a.tool p{margin:0;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="wrap">
+<h1>OOTP Tools</h1>
+<p class="sub">Calculators for Out of the Park Baseball 27, built from how the game works.</p>
+<div class="tools">
+<a class="tool" href="pitcher/"><h2>Pitcher Fatigue Model</h2><p>A pitcher's limit today from his stamina and recent pitches, what each extra pitch costs, and how rested he is over the next five days.</p></a>
+<a class="tool" href="hitter/"><h2>Hitter Fatigue Model</h2><p>How fast each position tires over a run of starts, what that does at the plate and in the field, and how a rest day changes the next week.</p></a>
+</div>
+</div></body></html>
