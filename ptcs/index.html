@@ -53,6 +53,11 @@ tr.out td{color:var(--muted)}
 <div class="wrap">
 <h1>PTCS bracket odds</h1>
 <p class="sub">Perfect Team Championship Series, Period 9. Every team's chance to win each round and the title, from a model projection of its saved roster. Updated after game 1 of each round.</p>
+<h2 style="margin-top:8px">Look up a team</h2>
+<input class="find" id="who" list="names" placeholder="Type a team name to see it across every event" aria-label="Look up a team">
+<datalist id="names"></datalist>
+<div class="panel" id="whobox" style="display:none;margin-bottom:10px"><table id="whotbl"></table></div>
+<h2>Events</h2>
 <div class="tabs" id="tabs" role="tablist"></div>
 <p class="meta" id="meta"></p>
 <p class="meta" id="locks"></p>
@@ -79,6 +84,7 @@ async function load(){
   IDX=await (await fetch('data/index.json',{cache:'no-store'})).json();
   const tabs=document.getElementById('tabs');
   IDX.events.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e.label;b.setAttribute('role','tab');b.onclick=()=>show(i);tabs.appendChild(b)});
+  lookupInit();
   let i=0;try{const s=localStorage.getItem('ptcs_tab');if(s!=null&&IDX.events[+s])i=+s}catch(e){}
   show(i);
 }
@@ -137,6 +143,33 @@ function bracket(){
   const champ=Object.entries((byR[cur.rounds-1]||[{win:{}}])[0].win).sort((x,y)=>y[1]-x[1]).slice(0,3);
   h+=`<div class="col"><h3>Title</h3><div class="slot" style="height:${H}px"><div class="m">${champ.map(([id,p])=>`<div class="${p>=0.5?'fav':''}"><span class="n">${esc(nm[id]||'')}</span><span class="p">${pct(p)}</span></div>`).join('')}</div></div></div>`;
   document.getElementById('br').innerHTML=h;
+}
+let ALL=null;
+async function lookupInit(){
+  ALL=await Promise.all(IDX.events.map(async e=>[e,await (await fetch('data/'+e.file,{cache:'no-store'})).json()]));
+  const names=new Set();ALL.forEach(([e,d])=>d.teams.forEach(t=>names.add(t.name)));
+  document.getElementById('names').innerHTML=[...names].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">`).join('');
+  const inp=document.getElementById('who');
+  inp.oninput=()=>whoShow(inp.value);
+  try{const v=localStorage.getItem('ptcs_who');if(v){inp.value=v;whoShow(v)}}catch(e){}
+}
+function whoShow(q){
+  const box=document.getElementById('whobox'),tb=document.getElementById('whotbl');q=q.trim().toLowerCase();
+  if(!q||!ALL){box.style.display='none';return}
+  let rows=[];
+  for(const [e,d] of ALL){
+    let ts=d.teams.filter(t=>t.name.toLowerCase()==q);if(!ts.length&&q.length>=3)ts=d.teams.filter(t=>t.name.toLowerCase().includes(q));
+    for(const t of ts.slice(0,3)){
+      const live=d.series.filter(s=>s.actual&&(s.actual.a==t.id||s.actual.b==t.id));
+      const last=live[live.length-1];let sc='',r=0,out=false;
+      if(last){const a=last.actual;r=last.rnd;sc=a.a==t.id?`${a.wa}-${a.wb}`:`${a.wb}-${a.wa}`;out=a.done&&a.w!=t.id;if(a.done&&a.w==t.id)r=r+1}
+      const rn=k=>{const x=d.rounds-k;return ['Title','Final','SF','QF','R16','R32','R64','R128'][x]||''};
+      rows.push(`<tr class="${out?'out':''}"><td class="t">${esc(e.label)}${ts.length>1?' · '+esc(t.name):''}</td><td>${out?'out':rn(Math.min(r,d.rounds-1))}</td><td>${sc}</td><td>${out?'0%':pct(t.adv[Math.min(r,d.rounds-1)])}</td><td>${pct(t.title)}</td><td>${t.rank??''}</td></tr>`);
+    }
+  }
+  try{localStorage.setItem('ptcs_who',q)}catch(e){}
+  tb.innerHTML='<thead><tr><th class="t">Event</th><th>Round</th><th>Series</th><th>Win series</th><th>Title</th><th>Model rank</th></tr></thead><tbody>'+(rows.join('')||'<tr><td class="t" colspan="6">No team by that name</td></tr>')+'</tbody>';
+  box.style.display='';
 }
 load();
 </script>
