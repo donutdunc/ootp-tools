@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTCS bracket odds</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f3f5f6; --panel:#ffffff; --ink:#16212b; --muted:#5d6b78; --line:#d9dfe4; --soft:#eaeef1;
+  --accent:#0f6f7c; --accent-ink:#ffffff; --ok:#1f8a5b; --bad:#c0392b;
+  --display:'Space Grotesk','Inter',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#10161b; --panel:#182129; --ink:#e6edf2; --muted:#93a2af; --line:#2a3742; --soft:#202b34;
+  --accent:#4fc3d1; --accent-ink:#06262b; --ok:#4ccf93; --bad:#ef6f5e; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#10161b; --panel:#182129; --ink:#e6edf2; --muted:#93a2af; --line:#2a3742; --soft:#202b34;
+  --accent:#4fc3d1; --accent-ink:#06262b; --ok:#4ccf93; --bad:#ef6f5e; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 40px}
+h1{font-family:var(--display);font-size:26px;margin:0 0 2px}
+h2{font-family:var(--display);font-size:18px;margin:26px 0 8px}
+.sub{color:var(--muted);margin:0 0 16px}
+a{color:var(--accent)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+.tabs button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.meta{color:var(--muted);font-size:13px;margin:6px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--soft)}
+th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:600;font-size:12px;cursor:pointer;user-select:none}
+td.t,th.t{text-align:left;max-width:240px;overflow:hidden;text-overflow:ellipsis;position:sticky;left:0;background:var(--panel);z-index:1}
+th.t{z-index:2}
+@media (max-width:600px){td.t,th.t{max-width:140px}th,td{padding:6px 6px}}
+tr.out td{color:var(--muted)}
+.bar{display:inline-block;height:6px;border-radius:3px;background:var(--accent);vertical-align:middle;margin-right:6px;opacity:.75}
+.find{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:100%;max-width:320px;margin:0 0 8px}
+.bracket{display:flex;gap:10px;padding:12px;min-width:min-content}
+.col{display:flex;flex-direction:column;min-width:215px}
+.slot{flex:1;display:flex;align-items:center}
+.slot .m{width:100%}
+.col h3{font-family:var(--display);font-size:13px;color:var(--muted);margin:0 0 4px;text-align:center}
+.m{border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:12px}
+.m div{display:flex;justify-content:space-between;gap:8px;padding:3px 7px}
+.m div+div{border-top:1px solid var(--line)}
+.m .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:135px}
+.m .p{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.m .fav .p{color:var(--ink);font-weight:600}
+.m .won .n{font-weight:700}.m .lost{opacity:.5}
+.note{color:var(--muted);font-size:13px;margin-top:22px}
+.note li{margin:4px 0}
+</style></head><body>
+<div class="wrap">
+<h1>PTCS bracket odds</h1>
+<p class="sub">Perfect Team Championship Series, Period 9. Every team's chance to win each round and the title, from a model projection of its saved roster. Updated after game 1 of each round.</p>
+<div class="tabs" id="tabs" role="tablist"></div>
+<p class="meta" id="meta"></p>
+<h2>Teams</h2>
+<input class="find" id="find" placeholder="Find a team" aria-label="Find a team">
+<div class="panel" style="max-height:560px"><table id="tbl"></table></div>
+<h2>Bracket</h2>
+<p class="meta">Round 1 shows each series with its current score and the chance each team wins it. Later rounds show the likeliest teams in each slot. Scroll sideways.</p>
+<div class="panel"><div class="bracket" id="br"></div></div>
+<ul class="note">
+<li><b>Projection</b>: each team's 26 active cards, lineups vs RHP and vs LHP and rotation are read from the tournament save and scored with our card model for the event's year, park and DH rule. R/G is runs per game above or below the average team in the field.</li>
+<li><b>Matchup odds</b>: the R/G gap between two teams becomes a series chance with a curve fitted on 244 real best-of-7 series, then a per-game chance, then the chance to take the best-of-9 from the current series score.</li>
+<li><b>Path</b>: the average R/G of the opponents a team is expected to meet in each round it could reach. Higher is a harder road.</li>
+<li>Teams with no roster in the save are treated as forfeits. Bench use, pitch-count settings and strategy settings are not modelled. One-sided rounding means rows can sum a hair off 100%.</li>
+</ul>
+</div>
+<script>
+const RN=['R128','R64','R32','R16','QF','SF','Final','Title'];
+let IDX=null,cur=null,sortKey='title',sortDir=-1,filter='';
+const pct=x=>x==null?'':(x>=0.995?'>99':x<0.005&&x>0?'<1':Math.round(x*100))+'%';
+const sg=x=>x==null?'':(x>=0?'+':'')+x.toFixed(2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){
+  IDX=await (await fetch('data/index.json',{cache:'no-store'})).json();
+  const tabs=document.getElementById('tabs');
+  IDX.events.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e.label;b.setAttribute('role','tab');b.onclick=()=>show(i);tabs.appendChild(b)});
+  let i=0;try{const s=localStorage.getItem('ptcs_tab');if(s!=null&&IDX.events[+s])i=+s}catch(e){}
+  show(i);
+}
+async function show(i){
+  try{localStorage.setItem('ptcs_tab',i)}catch(e){}
+  [...document.querySelectorAll('#tabs button')].forEach((b,k)=>b.setAttribute('aria-selected',k==i));
+  const e=IDX.events[i];
+  cur=await (await fetch('data/'+e.file,{cache:'no-store'})).json();
+  document.getElementById('meta').textContent=`${cur.event} · best of ${cur.series_len} · ${cur.rostered} of ${cur.field} teams with a roster · ${cur.note||''}`;
+  table();bracket();
+}
+function rname(r){const k=cur.rounds-r;return k<=0?'Title':(['Title','Final','SF','QF','R16','R32','R64','R128'][k]||('R'+(1<<k)))}
+function table(){
+  const R=cur.rounds;
+  // adv[r] = chance of winning round r (0 = first round); winning round r = reaching round r+1
+  const cols=[['t','Team'],['rank','Model rank'],['rg','R/G'],['a0','Win '+rname(0)]];
+  for(let r=1;r<R-1;r++)cols.push(['a'+r,'Reach '+rname(r+1)]);
+  cols.push(['title','Title'],['path','Path']);
+  const rows=cur.teams.map(t=>{const o={t:t.name,rank:t.rank,rg:t.rg,title:t.title,path:t.path,out:t.adv[0]===0};for(let r=0;r<R-1;r++)o['a'+r]=t.adv[r];return o});
+  rows.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];if(x==null)return 1;if(y==null)return -1;return (typeof x=='string'?x.localeCompare(y):x-y)*sortDir});
+  const f=filter.toLowerCase();
+  let h='<thead><tr>'+cols.map(([k,l])=>`<th class="${k=='t'?'t':''}" data-k="${k}">${l}${sortKey==k?(sortDir<0?' ↓':' ↑'):''}</th>`).join('')+'</tr></thead><tbody>';
+  for(const o of rows){if(f&&!o.t.toLowerCase().includes(f))continue;
+    h+=`<tr class="${o.out?'out':''}">`+cols.map(([k])=>{const v=o[k];
+      if(k=='t')return `<td class="t" title="${esc(v)}">${esc(v)}</td>`;
+      if(k=='rank')return `<td>${v??''}</td>`;
+      if(k=='rg'||k=='path')return `<td>${sg(v)}</td>`;
+      if(k=='title')return `<td><span class="bar" style="width:${Math.min(60,(v||0)*400)}px"></span>${pct(v)}</td>`;
+      return `<td>${pct(v)}</td>`}).join('')+'</tr>'}
+  document.getElementById('tbl').innerHTML=h+'</tbody>';
+  document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortKey==k)sortDir=-sortDir;else{sortKey=k;sortDir=(k=='t'||k=='rank')?1:-1}table()});
+}
+document.getElementById('find').oninput=e=>{filter=e.target.value;table()};
+function bracket(){
+  const nm={};cur.teams.forEach(t=>nm[t.id]=t.name);
+  const byR={};cur.series.forEach(s=>(byR[s.rnd]=byR[s.rnd]||[]).push(s));
+  const H=(byR[0]||[]).length*58;let h='';
+  for(let r=0;r<cur.rounds;r++){
+    h+=`<div class="col"><h3>${rname(r)}</h3><div style="display:flex;flex-direction:column;height:${H}px">`;
+    for(const s of (byR[r]||[])){
+      const a=Object.entries(s.a),b=Object.entries(s.b),w=s.win,act=s.actual;
+      const line=(id,p,score)=>{if(!act||!act.games)score=null;const fav=(w[id]||0)>=0.5,won=act&&act.done&&act.w==id,lost=act&&act.done&&act.w!=id&&(act.a==id||act.b==id);
+        return `<div class="${fav?'fav':''} ${won?'won':''} ${lost?'lost':''}"><span class="n" title="${esc(nm[id]||'')}">${esc(nm[id]||'(no roster)')}</span><span class="p">${score!=null?score+' · ':''}${pct(w[id]||0)}</span></div>`};
+      if(r==0||(a.length==1&&b.length==1)){
+        const ia=+a[0][0],ib=+b[0][0];
+        h+=`<div class="slot"><div class="m">${line(ia,1,act?act.wa:null)}${line(ib,1,act?act.wb:null)}</div></div>`;
+      }else{
+        const top=Object.entries(w).sort((x,y)=>y[1]-x[1]).slice(0,2);
+        h+=`<div class="slot"><div class="m">${top.map(([id])=>line(+id,1,null)).join('')}</div></div>`;
+      }
+    }
+    h+='</div></div>';
+  }
+  const champ=Object.entries((byR[cur.rounds-1]||[{win:{}}])[0].win).sort((x,y)=>y[1]-x[1]).slice(0,3);
+  h+=`<div class="col"><h3>Title</h3><div class="slot" style="height:${H}px"><div class="m">${champ.map(([id,p])=>`<div class="${p>=0.5?'fav':''}"><span class="n">${esc(nm[id]||'')}</span><span class="p">${pct(p)}</span></div>`).join('')}</div></div></div>`;
+  document.getElementById('br').innerHTML=h;
+}
+load();
+</script>
+</body></html>
