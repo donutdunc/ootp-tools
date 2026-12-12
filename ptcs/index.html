@@ -137,7 +137,8 @@ function bracket(){
         const ia=+a[0][0],ib=+b[0][0];
         h+=`<div class="slot"><div class="m">${line(ia,1,act?act.wa:null)}${line(ib,1,act?act.wb:null)}</div></div>`;
       }else{
-        const top=Object.entries(w).sort((x,y)=>y[1]-x[1]).slice(0,2);
+        const best=e=>e.sort((x,y)=>y[1]-x[1])[0];
+        const top=[best(a),best(b)].filter(Boolean);
         h+=`<div class="slot"><div class="m">${top.map(([id])=>line(+id,1,null)).join('')}</div></div>`;
       }
     }
