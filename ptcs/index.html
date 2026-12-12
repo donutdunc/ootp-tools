@@ -163,7 +163,7 @@ async function suggest(){
 function whoShow(name){
   const rows=LK[name]||[];
   try{localStorage.setItem('ptcs_who',name)}catch(e){}
-  document.getElementById('whotbl').innerHTML='<thead><tr><th class="t">Event</th><th>Round</th><th>Series</th><th>Win series</th><th>Title</th><th>Model rank</th></tr></thead><tbody>'+rows.map(r=>`<tr class="${r[1]=='out'?'out':''}"><td class="t">${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${pct(r[3])}</td><td>${pct(r[4])}</td><td>${r[5]??''}</td></tr>`).join('')+'</tbody>';
+  document.getElementById('whotbl').innerHTML='<thead><tr><th class="t">Event</th><th>Round</th><th class="t">Opponent</th><th>Series</th><th>Win series</th><th>Title</th><th>Model rank</th></tr></thead><tbody>'+rows.map(r=>`<tr class="${r[1]=='out'?'out':''}"><td class="t">${esc(r[0])}</td><td>${r[1]}</td><td class="t" style="position:static;max-width:170px" title="${esc(r[6]||'')}">${esc(r[6]||'')}</td><td>${r[2]}</td><td>${pct(r[3])}</td><td>${pct(r[4])}</td><td>${r[5]??''}</td></tr>`).join('')+'</tbody>';
   document.getElementById('whobox').style.display='';
 }
 (async()=>{try{const v=localStorage.getItem('ptcs_who');if(v){inp.value=v;await lk();if(LK[v])whoShow(v)}}catch(e){}})();
