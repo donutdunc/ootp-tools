@@ -73,7 +73,7 @@ tr.out td{color:var(--muted)}
 <div class="panel"><div class="bracket" id="br"></div></div>
 <ul class="note">
 <li><b>Projection</b>: each team's 26 active cards, lineups vs RHP and vs LHP and rotation are read from the tournament save and scored with our card model for the event's year, park and DH rule. R/G is runs per game above or below the average team in the field.</li>
-<li><b>Matchup odds</b>: the R/G gap between two teams becomes a series chance with a curve fitted on 244 real best-of-7 series, then a per-game chance, then the chance to take the best-of-9 from the current series score.</li>
+<li><b>Matchup odds</b>: the R/G gap between two teams becomes a per-game win chance (slope fitted on today's 3,122 best-of-9 games), then the chance to take the best-of-9 from the current series score. Locked round-start files keep the curve that was live when they were locked.</li>
 <li><b>Path</b>: the average R/G of the opponents a team is expected to meet in each round it could reach. Higher is a harder road.</li>
 <li>A few teams per event are projected at the field average until their save data is fully read. Teams with no roster at all are treated as forfeits. Bench use, pitch-count settings and strategy settings are not modelled. One-sided rounding means rows can sum a hair off 100%.</li>
 </ul>
