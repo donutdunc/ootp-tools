@@ -55,6 +55,7 @@ tr.out td{color:var(--muted)}
 <p class="sub">Perfect Team Championship Series, Period 9. Every team's chance to win each round and the title, from a model projection of its saved roster. Updated after game 1 of each round.</p>
 <div class="tabs" id="tabs" role="tablist"></div>
 <p class="meta" id="meta"></p>
+<p class="meta" id="locks"></p>
 <h2>Teams</h2>
 <input class="find" id="find" placeholder="Find a team" aria-label="Find a team">
 <div class="panel" style="max-height:560px"><table id="tbl"></table></div>
@@ -87,6 +88,8 @@ async function show(i){
   const e=IDX.events[i];
   cur=await (await fetch('data/'+e.file,{cache:'no-store'})).json();
   document.getElementById('meta').textContent=`${cur.event} · best of ${cur.series_len} · ${cur.rostered} of ${cur.field} teams with a roster · ${cur.note||''}`;
+  const m=(cur.note||'').match(/Round (\d+)/),rn=m?+m[1]:1,base=e.file.replace('.json','');
+  document.getElementById('locks').innerHTML='Locked odds as each round started (for checking accuracy later): '+Array.from({length:rn},(_,k)=>`<a href="data/locked/${base}_round${k+1}_start.json">Round ${k+1}</a>`).join(' · ');
   table();bracket();
 }
 function rname(r){const k=cur.rounds-r;return k<=0?'Title':(['Title','Final','SF','QF','R16','R32','R64','R128'][k]||('R'+(1<<k)))}
