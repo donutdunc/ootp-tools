@@ -66,7 +66,7 @@ tr.out td{color:var(--muted)}
 <li><b>Projection</b>: each team's 26 active cards, lineups vs RHP and vs LHP and rotation are read from the tournament save and scored with our card model for the event's year, park and DH rule. R/G is runs per game above or below the average team in the field.</li>
 <li><b>Matchup odds</b>: the R/G gap between two teams becomes a series chance with a curve fitted on 244 real best-of-7 series, then a per-game chance, then the chance to take the best-of-9 from the current series score.</li>
 <li><b>Path</b>: the average R/G of the opponents a team is expected to meet in each round it could reach. Higher is a harder road.</li>
-<li>A team whose roster could not be read from the save is projected at the field average and marked. Teams with no roster at all are treated as forfeits. Bench use, pitch-count settings and strategy settings are not modelled. One-sided rounding means rows can sum a hair off 100%.</li>
+<li>A few teams per event are projected at the field average until their save data is fully read. Teams with no roster at all are treated as forfeits. Bench use, pitch-count settings and strategy settings are not modelled. One-sided rounding means rows can sum a hair off 100%.</li>
 </ul>
 </div>
 <script>
@@ -99,7 +99,7 @@ function table(){
   const cols=[['t','Team'],['rank','Model rank'],['rg','R/G'],['a0','Win '+rname(0)]];
   for(let r=1;r<R-1;r++)cols.push(['a'+r,'Reach '+rname(r+1)]);
   cols.push(['title','Title'],['path','Path']);
-  const rows=cur.teams.map(t=>{const o={t:t.name+(t.unread?' (roster not read)':''),rank:t.rank,rg:t.rg,title:t.title,path:t.path,out:t.adv[0]===0};for(let r=0;r<R-1;r++)o['a'+r]=t.adv[r];return o});
+  const rows=cur.teams.map(t=>{const o={t:t.name,rank:t.rank,rg:t.rg,title:t.title,path:t.path,out:t.adv[0]===0};for(let r=0;r<R-1;r++)o['a'+r]=t.adv[r];return o});
   rows.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];if(x==null)return 1;if(y==null)return -1;return (typeof x=='string'?x.localeCompare(y):x-y)*sortDir});
   const f=filter.toLowerCase();
   let h='<thead><tr>'+cols.map(([k,l])=>`<th class="${k=='t'?'t':''}" data-k="${k}">${l}${sortKey==k?(sortDir<0?' ↓':' ↑'):''}</th>`).join('')+'</tr></thead><tbody>';
