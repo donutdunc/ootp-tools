@@ -83,7 +83,26 @@ th .sort.asc::after{content:" \2191"}
 .mv li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule);cursor:pointer}
 .mv li .nm{flex:1;font-weight:600;line-height:1.2}
 .mv li .v{font-size:19px;font-weight:800;font-stretch:112%}
-@media(max-width:600px){table{font-size:14px}.hide-s{display:none}td{padding:8px 6px}}
+.show-s{display:none}
+.cards{display:none}
+.ser{border-bottom:1px solid var(--rule);padding:8px 0;cursor:pointer}
+.ser .meta{font-size:12px;color:var(--mute);margin-bottom:4px}
+.ln{display:flex;align-items:center;gap:10px;padding:3px 0}
+.ln .nm{flex:1;min-width:0}
+.ln .nm b,.ln .nm .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln .g{font-size:20px;font-weight:800;font-stretch:112%;width:22px;text-align:right;font-variant-numeric:tabular-nums}
+.ln .d{width:52px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+.ln.l b{font-weight:500;color:var(--mute)}.ln.l .g{color:var(--mute)}
+@media(max-width:600px){table{font-size:14px}.hide-s{display:none}.show-s{display:inline}td{padding:8px 6px}
+ .tbl-s{display:none}.cards{display:block}
+ .stats{gap:4px 18px}.stats div b{font-size:22px}
+ #board{table-layout:fixed} #board th:nth-child(1){width:30px} #board th:nth-child(3){width:58px} #board th:nth-child(5){width:50px}
+ #board .tm>div{min-width:0;overflow:hidden} #board .tm b,#board .tm .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ #board .tm{gap:8px} #board td:nth-child(5) .sub{display:none} #board td:first-child{padding-left:0}
+ .elo{font-size:18px} #board th .sort{font-size:12px}
+ .duel .tm{flex-direction:column!important;align-items:flex-start}.duel .side:last-child .tm{align-items:flex-end}
+
+ .elo{font-size:19px}.rk{font-size:16px}}
 </style>
 <main class="wrap">
 
@@ -93,7 +112,7 @@ th .sort.asc::after{content:" \2191"}
  </div>
  <div class="scroll">
  <table id="board">
-  <thead><tr><th class="n">#</th><th>Team</th><th class="n"><button class="sort" data-k="elo" aria-pressed="true">Elo</button></th><th class="n"><button class="sort" data-k="w">W-L</button></th><th class="n"><button class="sort" data-k="c5">5 days</button></th><th class="n hide-s"><button class="sort" data-k="ev">Events</button></th></tr></thead>
+  <thead><tr><th class="n">#</th><th>Team</th><th class="n"><button class="sort" data-k="elo" aria-pressed="true">Elo</button></th><th class="n hide-s"><button class="sort" data-k="w">W-L</button></th><th class="n"><button class="sort" data-k="c5">5 days</button></th><th class="n hide-s"><button class="sort" data-k="ev">Events</button></th></tr></thead>
   <tbody></tbody>
  </table>
  </div>
@@ -101,26 +120,40 @@ th .sort.asc::after{content:" \2191"}
 </section>
 
 <style>
-.back{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin-bottom:16px}
-.prof{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;margin-bottom:18px}
-.prof .tm{gap:18px}
-.prof h2{font-size:clamp(28px,4.6vw,44px)}
-.prof .sub{font-size:15px;margin-top:4px}
-.figs{display:flex;flex-wrap:wrap;gap:8px 28px}
-.fig b{display:block;font-size:34px;font-weight:800;font-stretch:112%;line-height:1}
-.fig span{font-size:13px;color:var(--mute)}
-.chart{border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);padding-block:8px;margin-bottom:22px}
-.chart svg{display:block;width:100%;height:220px}
-h3.sec{font-size:22px;margin:22px 0 8px}
-.res{display:inline-block;min-width:24px;text-align:center;font-weight:700;border-radius:4px;padding:0 4px;color:#fff;margin-right:2px}
-.res.W{background:var(--up)}.res.L{background:var(--red)}
+.back{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin-bottom:14px}
+.phead{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.phead>div{min-width:0}
+.phead h2{font-size:clamp(24px,4.4vw,40px);overflow-wrap:anywhere}
+.phead .sub{font-size:14px;margin-top:2px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin-bottom:14px}
+.tile{padding:10px 8px 10px 0}
+.tile+.tile{padding-left:10px;border-left:1px solid var(--rule)}
+.tile b{display:block;font-size:clamp(20px,4.2vw,32px);font-weight:800;font-stretch:112%;line-height:1.05;white-space:nowrap}
+.tile span{font-size:12px;color:var(--mute)}
+.chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.chead h3{font-size:18px}
+.seg.sm button{min-height:36px;padding:4px 12px;font-size:14px}
+.chart{border-bottom:1px solid var(--rule);padding-block:4px 8px;margin-bottom:18px}
+.chart svg{display:block;width:100%;height:240px}
+h3.sec{font-size:22px;margin:18px 0 6px}
+details.tr{border-bottom:1px solid var(--rule)}
+details.tr summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:10px 0;cursor:pointer}
+details.tr summary::-webkit-details-marker{display:none}
+details.tr .tn{font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.tr .fin{font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--row);white-space:nowrap}
+details.tr .fin.ch{background:var(--up);color:#0b1a12}
+details.tr .net{width:54px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+details.tr[open] summary{border-bottom:1px dashed var(--rule)}
+details.tr .body{padding:4px 0 8px 12px;border-left:2px solid var(--rule);margin:6px 0 10px}
 </style>
 <section class="view" id="v-mgr" aria-label="Team">
  <button class="back" id="back">Back</button>
- <div class="prof"><div class="tm"><span id="p-logo"></span><div><h2 id="p-team"></h2><span class="sub" id="p-user"></span></div></div><div class="figs" id="p-figs"></div></div>
- <div class="chart"><svg id="p-chart" role="img" aria-label="Elo after each series"></svg></div>
- <h3 class="sec">Series</h3>
- <div class="scroll"><table id="p-log"><thead><tr><th>Date</th><th>Tournament</th><th class="n">Rd</th><th>Opponent</th><th class="n">Games</th><th class="n">Elo</th></tr></thead><tbody></tbody></table></div>
+ <div class="phead"><span id="p-logo"></span><div><h2 id="p-team"></h2><span class="sub" id="p-user"></span></div></div>
+ <div class="tiles" id="p-figs"></div>
+ <div class="chead"><h3>Elo after each tournament</h3><div class="seg sm" role="group" aria-label="Chart range"><button id="c30" aria-pressed="true">30 days</button><button id="call" aria-pressed="false">All</button></div></div>
+ <div class="chart"><svg id="p-chart" role="img" aria-label="Elo after each tournament"></svg></div>
+ <h3 class="sec">Tournaments</h3>
+ <div id="p-tours"></div>
 </section>
 
 <style>
@@ -147,6 +180,9 @@ h3.sec{font-size:22px;margin:22px 0 8px}
 .duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;border-top:2px solid var(--ink);padding-top:16px}
 .duel .side:last-child .tm{flex-direction:row-reverse;text-align:right}
 .pct{font-size:44px;font-weight:800;font-stretch:112%;line-height:1;margin-top:10px}
+.duel .tm>div{min-width:0}
+.duel .tm b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em}
+.duel .tm .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duel .side:last-child .pct,.duel .side:last-child>.sub{text-align:right}
 </style>
 <section class="view" id="v-h2h" aria-label="Head to head">
@@ -162,10 +198,7 @@ h3.sec{font-size:22px;margin:22px 0 8px}
 footer{border-top:1px solid var(--rule);padding-block:16px 32px;font-size:13px;color:var(--mute)}
 footer p{margin:3px 0;max-width:90ch}
 </style>
-<footer class="wrap">
- <p>One update per series (win 1, loss 0). Start 1500; K 32 for the first 10 series, then 20. All tiers and formats share one rating.</p>
- <p id="asof"></p>
-</footer>
+
 </main>
 
 <script>
@@ -176,7 +209,7 @@ const sgn=x=>(x>0?'+':x<0?'\u2212':'')+Math.abs(x).toFixed(1);
 const cls=x=>x>0?'up':x<0?'dn':'';
 const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const flip=s=>s.split('-').reverse().join('-');
-let D,B=[],byKey={},PAGE=0,RANKED=true,LATE=true,PTS=[],SORT='elo',DIR=1;
+let TMAX={},D,B=[],byKey={},PAGE=0,RANKED=true,LATE=true,PTS=[],SORT='elo',DIR=1;
 const SEL={};
 const PER=50;
 
@@ -186,17 +219,22 @@ function logo(team,size){
  const f=size/L.size;
  return `<span class="logo" style="--s:${size}px;background-size:${L.cols*size}px auto;background-position:-${(k%L.cols)*size}px -${Math.floor(k/L.cols)*size}px" aria-hidden="true"></span>`;
 }
+const LS=()=>matchMedia('(max-width:600px)').matches?32:40;
+function card(r,meta=''){const aw=r[9]==0,w=aw?2:5,l=aw?5:2,g=r[8].split('-').map(Number),gw=Math.max(...g),gl=Math.min(...g);
+ const we=aw?r[4]:r[7],le=aw?r[7]:r[4],dw=aw?r[10]:r[11],dl=aw?r[11]:r[10];
+ const ln=(c,team,i,e,gg,d,x)=>`<div class="ln ${c}">${logo(team,28)}<div class="nm"><b>${esc(team)}${x}</b><span class="sub">${esc(B[i].name)} \u00b7 ${e.toFixed(0)}</span></div><span class="g">${gg}</span><span class="d ${cls(d)}">${sgn(d)}</span></div>`;
+ return `<div class="ser" data-m="${r[w]}" tabindex="0">${meta?`<div class="meta">${meta}</div>`:''}${ln('w',aw?r[3]:r[6],r[w],we,gw,dw,le-we>=100?'<span class="upset">Upset</span>':'')}${ln('l',aw?r[6]:r[3],r[l],le,gl,dl,'')}</div>`}
 const tm=(team,user,size,extra='')=>`<div class="tm">${logo(team,size)}<div><b>${esc(team)}</b>${extra}<span class="sub">${esc(user)}</span></div></div>`;
 
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$('#stats').textContent='Could not load the ratings data.'});
 
 function init(){
+TMAX={};D.log.forEach(r=>TMAX[r[0]]=Math.max(TMAX[r[0]]||0,r[1]));
  B=D.board.map((r,i)=>({i,name:r[0],team:r[1],elo:r[2],w:r[3],l:r[4],c5:r[5],w5:r[6],l5:r[7],ev:r[8],last:r[9]}));
  [...B].sort((a,b)=>b.elo-a.elo).forEach((m,k)=>m.rk=k+1);
  B.forEach(m=>{byKey[m.team.toLowerCase()]??=m;byKey[m.name.toLowerCase()]=m;byKey[(m.team+' \u00b7 '+m.name).toLowerCase()]=m});
  $('#stats').innerHTML=[[B.length,'Managers'],[D.log.length.toLocaleString(),'Series'],[D.tours.length,'Tournaments'],[fmtDate(D.asof),'Through']].map(([a,b])=>`<div><b>${esc(a)}</b><span>${b}</span></div>`).join('');
- $('#asof').textContent=`${fmtDate(D.tours[0][0])} to ${fmtDate(D.asof)}. 5-day columns: ${fmtDate(D.win)} on.`;
- $('#tsel').innerHTML=D.tours.map((t,i)=>[t,i]).reverse().map(([t,i])=>`<option value="${i}">${esc(fmtDate(t[0])+' \u00b7 '+t[1])}</option>`).join('');
+  $('#tsel').innerHTML=D.tours.map((t,i)=>[t,i]).reverse().map(([t,i])=>`<option value="${i}">${esc(fmtDate(t[0])+' \u00b7 '+t[1])}</option>`).join('');
  route();
 }
 function board(){
@@ -204,33 +242,51 @@ function board(){
  const R=B.filter(m=>(!q||m.name.toLowerCase().includes(q)||m.team.toLowerCase().includes(q)));
  R.sort((a,b)=>DIR*(b[SORT]-a[SORT])||b.elo-a.elo);
  const n=Math.max(1,Math.ceil(R.length/PER)); PAGE=Math.min(PAGE,n-1);
- $('#board tbody').innerHTML=R.slice(PAGE*PER,PAGE*PER+PER).map(m=>`<tr data-m="${m.i}" tabindex="0"><td class="n rk">${m.rk}</td><td>${tm(m.team,m.name,40)}</td><td class="n elo">${m.elo.toFixed(0)}</td><td class="n">${m.w}-${m.l}</td><td class="n"><span class="${cls(m.c5)}">${m.w5+m.l5?sgn(m.c5):'\u2013'}</span><span class="sub">${m.w5+m.l5?m.w5+'-'+m.l5:''}</span></td><td class="n hide-s">${m.ev}</td></tr>`).join('')||'<tr><td colspan="6">No match.</td></tr>';
+ $('#board tbody').innerHTML=R.slice(PAGE*PER,PAGE*PER+PER).map(m=>`<tr data-m="${m.i}" tabindex="0"><td class="n rk">${m.rk}</td><td>${tm(m.team,LS()<40?m.name+' \u00b7 '+m.w+'-'+m.l:m.name,LS())}</td><td class="n elo">${m.elo.toFixed(0)}</td><td class="n hide-s">${m.w}-${m.l}</td><td class="n"><span class="${cls(m.c5)}">${m.w5+m.l5?(LS()<40?(m.c5>0?'+':m.c5<0?'\u2212':'')+Math.abs(m.c5).toFixed(0):sgn(m.c5)):'\u2013'}</span><span class="sub">${m.w5+m.l5?m.w5+'-'+m.l5:''}</span></td><td class="n hide-s">${m.ev}</td></tr>`).join('')||'<tr><td colspan="6">No match.</td></tr>';
  $('#pg').textContent=`${R.length?PAGE*PER+1:0}\u2013${Math.min(R.length,PAGE*PER+PER)} of ${R.length}`;
  $('#prev').disabled=PAGE==0; $('#next').disabled=PAGE>=n-1;
 }
+let CH=[],C30=true;
+function finish(ti,i,L){const maxR=TMAX[ti],last=L[L.length-1],won=(last[9]==0)==(last[2]==i);
+ if(won&&last[1]==maxR) return ['Champion','ch'];
+ const r=last[1]+(won?1:0),k=maxR-r;
+ return [k==0?'Final':k==1?'Semis':k==2?'QF':'R'+(2**(k+1)),''];}
 function profile(i){
  const m=B[i]; if(!m) return;
  const L=D.log.filter(r=>r[2]==i||r[5]==i);
  const teams=[...new Set(L.map(r=>r[2]==i?r[3]:r[6]))].filter(t=>t!=m.team);
- $('#p-logo').innerHTML=logo(m.team,88);
+ $('#p-logo').innerHTML=logo(m.team,LS()<40?56:80);
  $('#p-team').textContent=m.team;
  $('#p-user').textContent=m.name+(teams.length?' \u00b7 also '+teams.join(', '):'');
- PTS=[1500,...L.map(r=>r[2]==i?r[4]+r[10]:r[7]+r[11])];
- $('#p-figs').innerHTML=[[m.elo.toFixed(0),'Elo, #'+m.rk],[`${m.w}-${m.l}`,'Series'],[Math.max(...PTS).toFixed(0),'Peak'],[(m.w5+m.l5?sgn(m.c5):'\u2013'),'5 days']].map(([a,b])=>`<div class="fig"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
- $('#p-log tbody').innerHTML=[...L].reverse().map(r=>{const me=r[2]==i,op=me?r[5]:r[2],t=D.tours[r[0]],won=(r[9]==0)==me,d=me?r[10]:r[11],g=me?r[8]:flip(r[8]);
-  return `<tr data-m="${op}" tabindex="0"><td>${fmtDate(t[0])}</td><td>${esc(t[1])}</td><td class="n">${r[1]}</td><td>${tm(me?r[6]:r[3],B[op].name+' \u00b7 '+(me?r[7]:r[4]).toFixed(0),32)}</td><td class="n"><span class="res ${won?'W':'L'}">${won?'W':'L'}</span> ${g}</td><td class="n ${cls(d)}">${sgn(d)}</td></tr>`}).join('');
+ const post=r=>r[2]==i?r[4]+r[10]:r[7]+r[11];
+ const G=new Map(); L.forEach(r=>{if(!G.has(r[0]))G.set(r[0],[]);G.get(r[0]).push(r)}); G.forEach(v=>v.sort((x,y)=>x[1]-y[1]));
+ CH=[...G.entries()].map(([ti,rs])=>({ti,d:D.tours[ti][0],e:post(rs[rs.length-1]),pre:rs[0][2]==i?rs[0][4]:rs[0][7]}));
+ const peak=Math.max(1500,...CH.map(c=>c.e));
+ $('#p-figs').innerHTML=[[m.elo.toFixed(0),'Elo \u00b7 #'+m.rk,''],[`${m.w}-${m.l}`,'Series',''],[peak.toFixed(0),'Peak',''],[(m.w5+m.l5?sgn(m.c5):'\u2013'),'5 days',cls(m.c5)]].map(([a,b,c])=>`<div class="tile"><b class="${c}">${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+ $('#p-tours').innerHTML=[...G.entries()].reverse().map(([ti,rs])=>{const t=D.tours[ti],[f,fc]=finish(ti,i,rs),w=rs.filter(r=>(r[9]==0)==(r[2]==i)).length,net=rs.reduce((s,r)=>s+(r[2]==i?r[10]:r[11]),0);
+  return `<details class="tr"><summary><div><div class="tn">${esc(t[1])}</div><span class="sub">${fmtDate(t[0])} \u00b7 ${w}-${rs.length-w} in series</span></div><span class="fin ${fc}">${f}</span><span class="net ${cls(net)}">${sgn(net)}</span></summary><div class="body">${[...rs].reverse().map(r=>card(r,'Rd '+r[1])).join('')}</div></details>`}).join('');
  show('mgr'); draw();
 }
 function draw(){
- const svg=$('#p-chart'), W=svg.clientWidth, H=220, p=40;
- if(!PTS.length||!W) return;
- const lo=Math.min(...PTS)-15, hi=Math.max(...PTS)+15, x=k=>p+(W-p-10)*k/Math.max(1,PTS.length-1), y=v=>10+(H-40)*(hi-v)/(hi-lo);
- const ticks=[lo,hi]; if(1500-lo>(hi-lo)*.12&&hi-1500>(hi-lo)*.12) ticks.push(1500);
+ const svg=$('#p-chart'), W=svg.clientWidth, H=240, pl=44, pr=12;
+ if(!CH.length||!W) return;
+ const day=d=>Math.round(new Date(d+'T12:00:00')/864e5), end=day(D.asof), first0=day(D.tours[0][0])-1, from=Math.max(C30?end-29:first0,first0);
+ let P=CH.filter(c=>day(c.d)>=from); if(!P.length) P=CH.slice(-1);
+ const first=CH.indexOf(P[0]), startE=first==0?1500:CH[first-1].e, startD=first==0?day(P[0].d)-1:Math.max(from,day(CH[first-1].d));
+ const byDay={}; P.forEach(c=>(byDay[c.d]=byDay[c.d]||[]).push(c)); Object.values(byDay).forEach(a=>a.forEach((c,k)=>c.x=day(c.d)+(k+1)/(a.length+1)-.5));
+ const pts=[{x:startD,e:startE},...P.map(c=>({x:c.x,e:c.e}))];
+ const x0=Math.min(from,startD),x1=end+.6;
+ const vals=pts.map(p=>p.e), lo=Math.min(1500,...vals)-12, hi=Math.max(1500,...vals)+12;
+ const X=v=>pl+(W-pl-pr)*(v-x0)/(x1-x0), Y=v=>12+(H-44)*(hi-v)/(hi-lo);
+ const nice=v=>Math.round(v/10)*10, yt=[...new Set([nice(lo+6),1500,nice(hi-6)])].filter((v,k,A)=>v==1500||Math.abs(v-1500)>(hi-lo)*.08);
+ const lab=d=>new Date(d*864e5).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ const xt=[x0,Math.round((x0+end)/2),end];
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- svg.innerHTML=ticks.map(v=>`<line x1="${p}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${p-6}" y="${y(v)+4}" fill="var(--mute)" font-size="12" text-anchor="end">${v.toFixed(0)}</text>`).join('')+
-  `<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${PTS.map((v,k)=>x(k)+','+y(v)).join(' ')}"/>`+
-  `<circle cx="${x(PTS.length-1)}" cy="${y(PTS.at(-1))}" r="5" fill="var(--red)"/>`+
-  `<text x="${p}" y="${H-6}" fill="var(--mute)" font-size="12">Series 1</text><text x="${W-10}" y="${H-6}" fill="var(--mute)" font-size="12" text-anchor="end">Series ${PTS.length-1}</text>`;
+ svg.innerHTML=yt.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" ${v==1500?'stroke-dasharray="4 4"':''}/><text x="${pl-6}" y="${Y(v)+4}" fill="var(--mute)" font-size="12" text-anchor="end">${v}</text>`).join('')+
+  xt.map((v,k)=>`<text x="${X(v)}" y="${H-8}" fill="var(--mute)" font-size="12" text-anchor="${k==0?'start':k==2?'end':'middle'}">${lab(v)}</text>`).join('')+
+  `<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>X(p.x)+','+Y(p.e)).join(' ')}"/>`+
+  P.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.e)}" r="2.5" fill="var(--ink)"/>`).join('')+
+  `<circle cx="${X(pts.at(-1).x)}" cy="${Y(pts.at(-1).e)}" r="5.5" fill="var(--red)"/><text x="${Math.min(X(pts.at(-1).x),W-pr)}" y="${Y(pts.at(-1).e)-10}" fill="var(--ink)" font-size="13" font-weight="700" text-anchor="end">${pts.at(-1).e.toFixed(0)}</text>`;
 }
 const RO=new ResizeObserver(draw); RO.observe($('#p-chart'));
 function tourney(){
@@ -239,8 +295,9 @@ function tourney(){
  let out='';
  for(let rd=maxR;rd>=1;rd--){
   if(LATE&&rd<maxR-2) break;
-  out+=`<div class="round"><h3>${names[rd]||'Round '+rd}</h3><div class="scroll"><table><thead><tr><th>Winner</th><th class="n">Games</th><th>Loser</th><th class="n">Elo</th></tr></thead><tbody>`+
-  L.filter(r=>r[1]==rd).map(r=>{const aw=r[9]==0,w=aw?2:5,l=aw?5:2,we=aw?r[4]:r[7],le=aw?r[7]:r[4],dw=aw?r[10]:r[11];
+  const RS=L.filter(r=>r[1]==rd);
+  out+=`<div class="round"><h3>${names[rd]||'Round '+rd}</h3><div class="cards">${RS.map(r=>card(r)).join('')}</div><div class="scroll tbl-s"><table><thead><tr><th>Winner</th><th class="n">Games</th><th>Loser</th><th class="n">Elo</th></tr></thead><tbody>`+
+  RS.map(r=>{const aw=r[9]==0,w=aw?2:5,l=aw?5:2,we=aw?r[4]:r[7],le=aw?r[7]:r[4],dw=aw?r[10]:r[11];
    return `<tr data-m="${r[w]}" tabindex="0"><td>${tm(aw?r[3]:r[6],B[r[w]].name+' \u00b7 '+we.toFixed(0),32,le-we>=100?'<span class="upset">Upset</span>':'')}</td><td class="n">${aw?r[8]:flip(r[8])}</td><td class="lose">${tm(aw?r[6]:r[3],B[r[l]].name+' \u00b7 '+le.toFixed(0),32)}</td><td class="n up">${sgn(dw)}</td></tr>`}).join('')+`</tbody></table></div></div>`;
  }
  $('#rounds').innerHTML=out;
@@ -251,9 +308,9 @@ function h2h(){
  if(!a||!b||a==b){$('#hout').innerHTML='';return}
  const M=D.log.filter(r=>(r[2]==a.i&&r[5]==b.i)||(r[2]==b.i&&r[5]==a.i));
  const aw=M.filter(r=>(r[9]==0?r[2]:r[5])==a.i).length;
- const side=(m,w)=>`<div class="side">${tm(m.team,m.name+' \u00b7 '+m.elo.toFixed(0),64)}${M.length?`<div class="pct">${w}</div><span class="sub">Series won</span>`:''}</div>`;
+ const side=(m,w)=>`<div class="side">${tm(m.team,m.name+' \u00b7 '+m.elo.toFixed(0),LS()<40?48:64)}${M.length?`<div class="pct">${w}</div><span class="sub">Series won</span>`:''}</div>`;
  $('#hout').innerHTML=`<div class="duel">${side(a,aw)}${side(b,M.length-aw)}</div>`+
-  (M.length?`<h3 class="sec">Meetings</h3><div class="scroll"><table><tbody>${M.map(r=>{const t=D.tours[r[0]],wi=r[9]==0?r[2]:r[5];return `<tr><td>${fmtDate(t[0])}</td><td>${esc(t[1])}</td><td class="n">Rd ${r[1]}</td><td>${tm(B[wi].team,B[wi].name,32)}</td><td class="n">${r[9]==0?r[8]:flip(r[8])}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="sub">No meetings yet.</p>');
+  (M.length?`<h3 class="sec">Meetings</h3><div class="cards">${M.map(r=>{const t=D.tours[r[0]];return card(r,`${fmtDate(t[0])} \u00b7 ${esc(t[1])} \u00b7 Rd ${r[1]}`)}).join('')}</div><div class="scroll tbl-s"><table><tbody>${M.map(r=>{const t=D.tours[r[0]],wi=r[9]==0?r[2]:r[5];return `<tr><td>${fmtDate(t[0])}</td><td>${esc(t[1])}</td><td class="n">Rd ${r[1]}</td><td>${tm(B[wi].team,B[wi].name,32)}</td><td class="n">${r[9]==0?r[8]:flip(r[8])}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="sub">No meetings yet.</p>');
 }
 function show(v){
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));
@@ -269,12 +326,14 @@ function route(){
  window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
+matchMedia('(max-width:600px)').addEventListener('change',()=>{if(D&&$('#v-board').classList.contains('on'))board()});
 document.addEventListener('click',e=>{const r=e.target.closest('[data-m]');if(r) location.hash='m-'+r.dataset.m});
 document.addEventListener('keydown',e=>{const r=e.target.closest?.('[data-m]');if(r&&e.key=='Enter') location.hash='m-'+r.dataset.m});
 $('#q').addEventListener('input',()=>{PAGE=0;board()});
 document.querySelectorAll('.sort').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();DIR=SORT==b.dataset.k?-DIR:1;SORT=b.dataset.k;document.querySelectorAll('.sort').forEach(x=>{x.setAttribute('aria-pressed',x==b?'true':'false');x.classList.toggle('asc',x==b&&DIR<0)});PAGE=0;board()}));
 const seg=(on,off,f)=>$(on).addEventListener('click',()=>{$(on).setAttribute('aria-pressed','true');$(off).setAttribute('aria-pressed','false');f()});
 seg('#r-late','#r-all',()=>{LATE=true;tourney()});seg('#r-all','#r-late',()=>{LATE=false;tourney()});
+seg('#c30','#call',()=>{C30=true;draw()});seg('#call','#c30',()=>{C30=false;draw()});
 $('#prev').addEventListener('click',()=>{PAGE--;board()});
 $('#next').addEventListener('click',()=>{PAGE++;board()});
 $('#back').addEventListener('click',()=>history.length>1?history.back():(location.hash='board'));
