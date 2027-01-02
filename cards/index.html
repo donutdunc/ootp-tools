@@ -22,12 +22,12 @@ svg{display:block;width:100%;height:clamp(290px,46vh,480px);margin-top:6px;font-
 text{fill:var(--ink)}.m{fill:var(--mut)}
 .c{fill:var(--dot);opacity:0;r:9px;transition:r .35s,opacity .2s}.c.on{opacity:1;r:3.5px}
 .k{fill:var(--red);stroke:var(--bg);stroke-width:2;opacity:0;r:20px;transition:r .5s,opacity .15s}.k.on{opacity:1;r:6.5px}
-.l{opacity:0;transition:opacity .3s}.l text{font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px}.l.on{opacity:1}
+.l{opacity:0;transition:opacity .3s}.l{font-weight:800;font-size:16px;paint-order:stroke;stroke:var(--bg);stroke-width:5px}.l.on{opacity:1}
 .h{fill:transparent}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;font-size:14px;line-height:1.35;max-width:260px;display:none}
 /* lower-tier cards that made the top 10 */
 .t{stroke:var(--bg);stroke-width:1.5;opacity:0;r:16px;transition:r .5s,opacity .15s}.t.on{opacity:1;r:5.5px}
-.p{opacity:0;font-weight:800;font-size:15px;paint-order:stroke;stroke:var(--bg);stroke-width:5px}.p.go{animation:pop 2.2s ease-out}
+.p{opacity:0;font-weight:600;font-size:14px;paint-order:stroke;stroke:var(--bg);stroke-width:5px}.p.go{animation:pop var(--pop,2.6s) ease-out}
 @keyframes pop{0%{opacity:0;transform:translateY(10px)}12%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 h2{font-size:16px;font-weight:800;font-stretch:112%;margin:10px 0 4px}
 #top{position:relative;list-style:none;margin:0;padding:0;max-width:760px}
@@ -63,7 +63,8 @@ function build(){
   if(!A.length){G=null;sv.innerHTML='';$('who').textContent='No cards here';return}
   const steps=[];{let top=[];for(let i=0;i<A.length;){let j=i;const d=A[i].d,was=new Set(top);for(;j<A.length&&A[j].d===d;j++)top.push(A[j]);top=top.sort((a,b)=>b.q-a.q||a.d-b.d).slice(0,10);
     const add=top.filter(a=>!was.has(a));if(add.length){for(const a of add){a.hit=true;a.rk=top.indexOf(a)+1;a.low=a.c.t!==S.tier}steps.push({d,top:[...top]})}i=j}}
-  const B=A.filter(a=>!('low' in a?a.low:a.c.t!==S.tier)||a.hit);   // own tier, plus lower-tier cards that made the top 10
+  const B=A.filter(a=>a.hit||(S.pos!=='DH'&&a.c.t===S.tier));   // DH draws on every hitter: contenders only
+    // own tier, plus lower-tier cards that made the top 10
   const so=B.map(a=>a.q).sort((a,b)=>a-b),hi0=best.q,lo0=so[0],sp=Math.max(hi0-lo0,60),hi=hi0+sp*.08,lo=lo0-sp*.06;
   const x=d=>l+12+(d-D0)/(D1-D0)*(W-l-r-12),y=q=>tp+(hi-q)/(hi-lo)*(H-tp-bt);
   let s='';const step=[10,20,50,100,200,500].find(q=>(hi-lo)/q<8)||1000;
@@ -74,20 +75,18 @@ function build(){
   for(const a of vis)if(!a.k)s+=a.low?'':`<circle class="c" cx="${a.x}" cy="${a.y}"/>`;
   for(const a of vis)if(!a.k&&a.low)s+=`<circle class="t" style="fill:var(--${a.c.t})" cx="${a.x}" cy="${a.y}"/>`;
   s+='<path id="ln" fill="none" stroke="var(--red)" stroke-width="3"/>';
-  // each name is centred on its own dot; when there is no room it moves further up or down on a thin lead line
-  const dots=K.map(a=>[a.x-8,a.y-8,a.x+8,a.y+8]),box=[],hitb=(p,q)=>p[0]<q[2]&&p[2]>q[0]&&p[1]<q[3]&&p[3]>q[1];
-  const segs=[];K.forEach((a,i)=>{const n=K[i+1];if(n){segs.push([a.x,a.y-2,n.x,a.y+2],[n.x-2,n.y,n.x+2,a.y])}else segs.push([a.x,a.y-2,W,a.y+2])});
-  for(const a of [...K].reverse()){const t=sur(a.c.n)+' '+a.c.o,w=t.length*7.7+4,cx=Math.min(Math.max(a.x,l+w/2),W-w/2),me=dots[K.indexOf(a)];
-    const tries=[-12,24,-28,40,-44,56,-60,72,-76,88].map(o=>{const by=a.y+o;return{o,by,b:[cx-w/2,by-12,cx+w/2,by+3]}}).filter(c=>c.b[1]>0&&c.b[3]<H-bt);
-    const free=c=>!box.some(b=>hitb(b,c.b))&&!dots.some(d=>d!==me&&hitb(d,c.b)),pick=tries.find(c=>free(c)&&!segs.some(g=>hitb(g,c.b)))||tries.find(free);
-    s+=`<circle class="k" style="fill:var(--${a.c.t===S.tier?'red':a.c.t})" cx="${a.x}" cy="${a.y}"/>`;
-    if(pick){box.push(pick.b);const far=Math.abs(pick.o)>24;s+=`<g class="l">${far?`<line x1="${a.x}" x2="${a.x}" y1="${a.y+(pick.o<0?-7:7)}" y2="${pick.o<0?pick.b[3]:pick.b[1]}" stroke="var(--mut)" stroke-width="1"/>`:''}<text x="${cx}" y="${pick.by}" text-anchor="middle">${E(t)}</text></g>`;a.lab=true}}
-  // pop-up names for lower-tier cards entering the top 10 after launch day
-  const pb=[];for(const a of vis)if(a.low&&a.d>D0&&!a.k){const t='#'+a.rk+' '+sur(a.c.n)+' '+a.c.o,w=t.length*8.6,cx=Math.min(Math.max(a.x,l+w/2),W-w/2);let by=a.y-13;while(pb.some(b=>a.d-b[3]<38&&Math.abs(b[0]-cx)<(b[2]+w)/2&&Math.abs(b[1]-by)<17)&&by>34)by-=17;pb.push([cx,by,w,a.d]);a.pop=pb.length-1;
-    s+=`<text class="p" text-anchor="middle" x="${cx}" y="${by}" style="fill:var(--${a.c.t})">${E(t)}</text>`}
+  // the best card's name sits over its own dot while it holds the spot; every other new card's name pops for a moment and fades
+  const late=vis.filter(a=>!a.k&&a.d>D0),dur=Math.max(1.1,Math.min(2.6,2.6*55/late.length)),end=(D1-D0)/LEN*dur*1000,cl=[];sv.style.setProperty('--pop',dur+'s');   // busy views: shorter pops
+  K.forEach((a,i)=>{const t=sur(a.c.n)+' '+a.c.o,w=t.length*9+4,cx=Math.min(Math.max(a.x,l+w/2),W-w/2);cl.push([cx,a.y-13,w,a.d,K[i+1]?K[i+1].d:1e9]);
+    s+=`<circle class="k" style="fill:var(--${a.c.t===S.tier?'red':a.c.t})" cx="${a.x}" cy="${a.y}"/><text class="l" text-anchor="middle" x="${cx}" y="${a.y-13}">${E(t)}</text>`});
+  const pb=[];for(const a of [...late.filter(a=>a.hit),...late.filter(a=>!a.hit)]){const t=(a.hit?'#'+a.rk+' ':'')+sur(a.c.n)+' '+a.c.o,w=t.length*8.2,cx=Math.min(Math.max(a.x,l+w/2),W-w/2);
+    const bad=y=>y<14||y>H-bt||pb.some(b=>Math.abs(a.d-b[3])<end&&Math.abs(b[0]-cx)<(b[2]+w)/2&&Math.abs(b[1]-y)<16)||cl.some(b=>b[4]>=a.d&&b[3]<=a.d+end&&Math.abs(b[0]-cx)<(b[2]+w)/2&&Math.abs(b[1]-y)<18);
+    let ck=K[0];for(const q of K)if(q.d<=a.d)ck=q;const roof=ck.y+17;   // never above the best card's line
+    const by=[-12,22,38,54,70,86,102].map(o=>a.y+o).find(y=>y>=roof&&!bad(y));if(by===undefined)continue;pb.push([cx,by,w,a.d]);a.pop=pb.length-1;
+    s+=`<text class="p" text-anchor="middle" x="${cx}" y="${by}" style="fill:var(--${a.low?a.c.t:'ink'})">${E(t)}</text>`}
   vis.forEach((a,i)=>s+=`<circle class="h" data-i="${i}" cx="${a.x}" cy="${a.y}" r="${a.k?14:7}" style="display:none"/>`);
-  sv.innerHTML=s;const cs=[...sv.querySelectorAll('.c')],ks=[...sv.querySelectorAll('.k')].reverse(),ls=[...sv.querySelectorAll('.l')].reverse(),hs=[...sv.querySelectorAll('.h')],ts=[...sv.querySelectorAll('.t')],ps=[...sv.querySelectorAll('.p')];let ci=0,li=0,ti=0;
-  vis.forEach((a,i)=>{a.h=hs[i];if(!a.k)a.el=[a.low?ts[ti++]:cs[ci++]];if(a.pop!==undefined)a.pe=ps[a.pop]});K.forEach((a,i)=>{a.el=[ks[i]];if(a.lab)a.el.push(ls[li++])});
+  sv.innerHTML=s;const cs=[...sv.querySelectorAll('.c')],ks=[...sv.querySelectorAll('.k')],ls=[...sv.querySelectorAll('.l')],hs=[...sv.querySelectorAll('.h')],ts=[...sv.querySelectorAll('.t')],ps=[...sv.querySelectorAll('.p')];let ci=0,ti=0;
+  vis.forEach((a,i)=>{a.h=hs[i];if(!a.k)a.el=[a.low?ts[ti++]:cs[ci++]];if(a.pop!==undefined)a.pe=ps[a.pop]});K.forEach((a,i)=>{a.el=[ks[i]];a.le=ls[i]});
   G={A,K,vis,x,y,ln:$('ln'),steps,si:-1};$('top').innerHTML='';$('top').style.height=ROW*10+'px';
   $('th').textContent='Top 10 '+(S.pos==='SP'?'starters':S.pos==='RP'?'relievers':S.pos)+', '+(S.tier==='Iron'?'Iron':S.tier+' and below');
   paint()}
@@ -95,6 +94,7 @@ function paint(){if(!G)return;const t=now>=1?1e9:D0+now*(D1-D0);let k=null,d='';
   for(const a of G.vis){const on=a.d<=t;if(a.on!==on){a.on=on;a.el.forEach(e=>e.classList.toggle('on',on));a.h.style.display=on?'':'none';if(on&&a.pe&&playing)a.pe.classList.add('go')}}
   board(t);
   for(const a of G.K)if(a.d<=t){d+=k?`H${a.x}V${a.y}`:`M${a.x} ${a.y}`;k=a}
+  for(const a of G.K)a.le.classList.toggle('on',a===k);
   G.ln.setAttribute('d',k?d+'H'+G.x(Math.min(t,D1)):'');
   $('who').textContent=k?k.c.n+' '+k.c.o:'No card yet';
   $('date').textContent=fd(Math.min(t,DN))}
