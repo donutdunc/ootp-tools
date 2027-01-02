@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Best card over time</title>
+<meta name="claude:search" content="Perfect Team animated chart of card releases. Choose a tier, a position and a measure from three dropdowns; cards appear as dots on their release date while a red line tracks the best so far and a live top 10 reshuffles underneath. Lower-tier cards that crack the top 10 pop up in their tier color. Play, pause and replay.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0a0a0a,#f4f4f4);--mut:light-dark(#5c5c5c,#a9a9a9);--line:light-dark(#e4e4e4,#2a2a2a);--dot:light-dark(#b9b9b9,#585858);--red:light-dark(#e4002b,#ff2f52);--Perfect:var(--red);--Diamond:light-dark(#0092c7,#38c6f4);--Gold:light-dark(#b98500,#f2bd1d);--Silver:light-dark(#6f7fa8,#a9b9e0);--Bronze:light-dark(#b4581c,#e08a4a);--Iron:light-dark(#4f6b5f,#8fb0a1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:14px 16px 20px}
+h1{font-size:20px;font-weight:800;font-stretch:112%;margin:0 0 12px;line-height:1.1}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.head h1{margin:0}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:640px}
+select,button{font:600 16px Archivo,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--line);border:0;border-radius:0;min-height:46px;padding:0 10px;width:100%;cursor:pointer}
+button{background:var(--ink);color:var(--bg);padding:0 20px;width:auto;min-width:96px;min-height:44px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.now{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:12px;border-top:5px solid var(--ink);padding-top:10px}
+#who{font-size:clamp(24px,4.4vw,42px);font-weight:800;font-stretch:112%;line-height:1.05}
+#date{flex:none;font-size:clamp(20px,3.4vw,34px);font-weight:800;color:var(--red);white-space:nowrap;line-height:1.05;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:clamp(290px,46vh,480px);margin-top:6px;font-size:13px}
+text{fill:var(--ink)}.m{fill:var(--mut)}
+.c{fill:var(--dot);opacity:0;r:9px;transition:r .35s,opacity .2s}.c.on{opacity:1;r:3.5px}
+.k{fill:var(--red);stroke:var(--bg);stroke-width:2;opacity:0;r:20px;transition:r .5s,opacity .15s}.k.on{opacity:1;r:6.5px}
+.l{opacity:0;transition:opacity .3s}.l text{font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px}.l.on{opacity:1}
+.h{fill:transparent}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;font-size:14px;line-height:1.35;max-width:260px;display:none}
+/* lower-tier cards that made the top 10 */
+.t{stroke:var(--bg);stroke-width:1.5;opacity:0;r:16px;transition:r .5s,opacity .15s}.t.on{opacity:1;r:5.5px}
+.p{opacity:0;font-weight:800;font-size:15px;paint-order:stroke;stroke:var(--bg);stroke-width:5px}.p.go{animation:pop 2.2s ease-out}
+@keyframes pop{0%{opacity:0;transform:translateY(10px)}12%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+h2{font-size:16px;font-weight:800;font-stretch:112%;margin:10px 0 4px}
+#top{position:relative;list-style:none;margin:0;padding:0;max-width:760px}
+#top li{position:absolute;left:-6px;right:-6px;padding:0 6px;top:0;height:30px;display:grid;grid-template-columns:24px 10px minmax(0,1fr) 62px 52px;gap:0 8px;align-items:center;font-size:15px;border-top:1px solid var(--line);opacity:0;transition:transform .45s,opacity .3s}
+#top li.in{opacity:1}#top i{width:10px;height:10px}#top b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#top span{color:var(--mut);font-variant-numeric:tabular-nums}#top .v{text-align:right;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+#top li.new{animation:flash 1.6s ease-out}@keyframes flash{0%,35%{background:color-mix(in srgb,var(--c) 38%,transparent)}100%{background:transparent}}
+@media(max-width:420px){select{font-size:16px;padding:0 6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<div class="head"><h1>Best card over time</h1><button id="play">Pause</button></div>
+<div class="pick"><select id="tier" aria-label="Tier"></select><select id="pos" aria-label="Position"></select><select id="met" aria-label="Criteria"></select></div>
+<div class="now"><div><div id="who">Loading…</div></div><div id="date"></div></div>
+<svg id="sv" role="img" aria-label="Cards by release date and value, with the best so far in red"></svg>
+<h2 id="th">Top 10</h2><ol id="top"></ol><div id="tip"></div></main>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=['C','1B','2B','3B','SS','LF','CF','RF','DH','SP','RP'],T=['Perfect','Diamond','Gold','Silver','Bronze','Iron'],M={o:'Overall',R:'Vs righties',L:'Vs lefties',d:'Defense'};
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],LEN=36000,ROW=30,KEY='best-card-v2';
+const S={tier:'Perfect',pos:'SS',met:'o'};try{const q=JSON.parse(localStorage.getItem(KEY));if(T.includes(q.tier)&&P.includes(q.pos)&&M[q.met])Object.assign(S,q)}catch(e){}
+let C=[],D0,D1,now=0,playing=false,raf=0,prev=0,G=null;
+const pit=p=>p==='SP'||p==='RP',nod=()=>pit(S.pos)||S.pos==='DH';
+const day=s=>Date.UTC(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8))/864e5,fd=d=>{const x=new Date(d*864e5);return MO[x.getUTCMonth()]+' '+x.getUTCDate()};
+const sur=n=>{const a=n.split(' ');let s=a.pop();if(/^(Jr\.?|Sr\.?|I+|IV)$/.test(s)&&a.length)s=a.pop();return s};
+const val=c=>{const p=S.pos,m=S.met;if(pit(p)){if(c.p!==p)return null;return m==='o'?.65*c.R+.35*c.L:c[m]}
+  if(pit(c.p)||(p!=='DH'&&c.p!==p))return null;const f=p==='DH'?0:c.f[P.indexOf(p)];if(f===null)return null;
+  return m==='o'?.65*c.R+.35*c.L+c.u+f:m==='d'?f:c[m]};
+const fv=v=>{const a=(Math.abs(v)/1e4).toFixed(3).replace(/^0/,'');return S.met==='d'?(v<0?'−':'+')+a:a};
+function build(){
+  const g=pit(S.pos)?-1:1,sv=$('sv'),W=sv.clientWidth,H=sv.clientHeight,l=46,r=16,tp=24,bt=26;
+  const A=[];for(const c of C)if(T.indexOf(c.t)>=T.indexOf(S.tier)){const v=val(c);if(v!==null)A.push({c,v,q:v*g,d:c.day})}
+  let best=null;const K=[];for(let i=0;i<A.length;){let j=i,b=A[i];for(;j<A.length&&A[j].d===A[i].d;j++)if(A[j].q>b.q)b=A[j];if(!best||b.q>best.q+1e-6){b.was=best;b.k=true;K.push(b);best=b}i=j}
+  if(!A.length){G=null;sv.innerHTML='';$('who').textContent='No cards here';return}
+  const steps=[];{let top=[];for(let i=0;i<A.length;){let j=i;const d=A[i].d,was=new Set(top);for(;j<A.length&&A[j].d===d;j++)top.push(A[j]);top=top.sort((a,b)=>b.q-a.q||a.d-b.d).slice(0,10);
+    const add=top.filter(a=>!was.has(a));if(add.length){for(const a of add){a.hit=true;a.rk=top.indexOf(a)+1;a.low=a.c.t!==S.tier}steps.push({d,top:[...top]})}i=j}}
+  const B=A.filter(a=>!('low' in a?a.low:a.c.t!==S.tier)||a.hit);   // own tier, plus lower-tier cards that made the top 10
+  const so=B.map(a=>a.q).sort((a,b)=>a-b),hi0=best.q,lo0=so[0],sp=Math.max(hi0-lo0,60),hi=hi0+sp*.08,lo=lo0-sp*.06;
+  const x=d=>l+12+(d-D0)/(D1-D0)*(W-l-r-12),y=q=>tp+(hi-q)/(hi-lo)*(H-tp-bt);
+  let s='';const step=[10,20,50,100,200,500].find(q=>(hi-lo)/q<8)||1000;
+  for(let q=Math.ceil(lo/step)*step;q<=hi;q+=step)s+=`<line x1="${l}" x2="${W-r}" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)"/><text class="m" x="${l-7}" y="${y(q)+4}" text-anchor="end">${fv(q*g)}</text>`;
+  const b=new Date(D0*864e5);for(let m=b.getUTCMonth()+1;;m++){const d=Date.UTC(b.getUTCFullYear(),m,1)/864e5;if(d>D1-4)break;if(W>600||m%2)s+=`<text class="m" x="${x(d)}" y="${H-6}" text-anchor="middle">${MO[m%12]}</text>`}
+  const vis=B;
+  vis.forEach((a,i)=>{a.x=x(a.d)+(a.d===D0&&!a.k?(i*37%17)-8:0);a.y=y(a.q)});
+  for(const a of vis)if(!a.k)s+=a.low?'':`<circle class="c" cx="${a.x}" cy="${a.y}"/>`;
+  for(const a of vis)if(!a.k&&a.low)s+=`<circle class="t" style="fill:var(--${a.c.t})" cx="${a.x}" cy="${a.y}"/>`;
+  s+='<path id="ln" fill="none" stroke="var(--red)" stroke-width="3"/>';
+  // each name is centred on its own dot; when there is no room it moves further up or down on a thin lead line
+  const dots=K.map(a=>[a.x-8,a.y-8,a.x+8,a.y+8]),box=[],hitb=(p,q)=>p[0]<q[2]&&p[2]>q[0]&&p[1]<q[3]&&p[3]>q[1];
+  const segs=[];K.forEach((a,i)=>{const n=K[i+1];if(n){segs.push([a.x,a.y-2,n.x,a.y+2],[n.x-2,n.y,n.x+2,a.y])}else segs.push([a.x,a.y-2,W,a.y+2])});
+  for(const a of [...K].reverse()){const t=sur(a.c.n)+' '+a.c.o,w=t.length*7.7+4,cx=Math.min(Math.max(a.x,l+w/2),W-w/2),me=dots[K.indexOf(a)];
+    const tries=[-12,24,-28,40,-44,56,-60,72,-76,88].map(o=>{const by=a.y+o;return{o,by,b:[cx-w/2,by-12,cx+w/2,by+3]}}).filter(c=>c.b[1]>0&&c.b[3]<H-bt);
+    const free=c=>!box.some(b=>hitb(b,c.b))&&!dots.some(d=>d!==me&&hitb(d,c.b)),pick=tries.find(c=>free(c)&&!segs.some(g=>hitb(g,c.b)))||tries.find(free);
+    s+=`<circle class="k" style="fill:var(--${a.c.t===S.tier?'red':a.c.t})" cx="${a.x}" cy="${a.y}"/>`;
+    if(pick){box.push(pick.b);const far=Math.abs(pick.o)>24;s+=`<g class="l">${far?`<line x1="${a.x}" x2="${a.x}" y1="${a.y+(pick.o<0?-7:7)}" y2="${pick.o<0?pick.b[3]:pick.b[1]}" stroke="var(--mut)" stroke-width="1"/>`:''}<text x="${cx}" y="${pick.by}" text-anchor="middle">${E(t)}</text></g>`;a.lab=true}}
+  // pop-up names for lower-tier cards entering the top 10 after launch day
+  const pb=[];for(const a of vis)if(a.low&&a.d>D0&&!a.k){const t='#'+a.rk+' '+sur(a.c.n)+' '+a.c.o,w=t.length*8.6,cx=Math.min(Math.max(a.x,l+w/2),W-w/2);let by=a.y-13;while(pb.some(b=>a.d-b[3]<38&&Math.abs(b[0]-cx)<(b[2]+w)/2&&Math.abs(b[1]-by)<17)&&by>34)by-=17;pb.push([cx,by,w,a.d]);a.pop=pb.length-1;
+    s+=`<text class="p" text-anchor="middle" x="${cx}" y="${by}" style="fill:var(--${a.c.t})">${E(t)}</text>`}
+  vis.forEach((a,i)=>s+=`<circle class="h" data-i="${i}" cx="${a.x}" cy="${a.y}" r="${a.k?14:7}" style="display:none"/>`);
+  sv.innerHTML=s;const cs=[...sv.querySelectorAll('.c')],ks=[...sv.querySelectorAll('.k')].reverse(),ls=[...sv.querySelectorAll('.l')].reverse(),hs=[...sv.querySelectorAll('.h')],ts=[...sv.querySelectorAll('.t')],ps=[...sv.querySelectorAll('.p')];let ci=0,li=0,ti=0;
+  vis.forEach((a,i)=>{a.h=hs[i];if(!a.k)a.el=[a.low?ts[ti++]:cs[ci++]];if(a.pop!==undefined)a.pe=ps[a.pop]});K.forEach((a,i)=>{a.el=[ks[i]];if(a.lab)a.el.push(ls[li++])});
+  G={A,K,vis,x,y,ln:$('ln'),steps,si:-1};$('top').innerHTML='';$('top').style.height=ROW*10+'px';
+  $('th').textContent='Top 10 '+(S.pos==='SP'?'starters':S.pos==='RP'?'relievers':S.pos)+', '+(S.tier==='Iron'?'Iron':S.tier+' and below');
+  paint()}
+function paint(){if(!G)return;const t=now>=1?1e9:D0+now*(D1-D0);let k=null,d='';
+  for(const a of G.vis){const on=a.d<=t;if(a.on!==on){a.on=on;a.el.forEach(e=>e.classList.toggle('on',on));a.h.style.display=on?'':'none';if(on&&a.pe&&playing)a.pe.classList.add('go')}}
+  board(t);
+  for(const a of G.K)if(a.d<=t){d+=k?`H${a.x}V${a.y}`:`M${a.x} ${a.y}`;k=a}
+  G.ln.setAttribute('d',k?d+'H'+G.x(Math.min(t,D1)):'');
+  $('who').textContent=k?k.c.n+' '+k.c.o:'No card yet';
+  $('date').textContent=fd(Math.min(t,DN))}
+function board(t){let i=-1;while(i+1<G.steps.length&&G.steps[i+1].d<=t)i++;if(i===G.si)return;const first=G.si<0;G.si=i;const ul=$('top'),top=i<0?[]:G.steps[i].top;
+  for(const a of G.A)if(a.li&&!top.includes(a)){const e=a.li;a.li=null;e.classList.remove('in');e.style.transform=`translateY(${ROW*10}px)`;setTimeout(()=>e.remove(),450)}
+  top.forEach((a,n)=>{let e=a.li;if(!e){e=a.li=document.createElement('li');e.innerHTML=`<span></span><i style="background:var(--${a.c.t})"></i><b>${E(a.c.n)} ${a.c.o}</b><span>${fd(a.d)}</span><span class="v">${fv(a.v)}</span>`;e.style.setProperty('--c',`var(--${a.c.t})`);e.title=a.c.c;e.style.transform=`translateY(${ROW*Math.min(n+1,10)}px)`;ul.append(e);void e.offsetWidth;if(!first&&playing)e.classList.add('new')}
+    e.classList.add('in');e.firstChild.textContent=n+1;e.style.transform=`translateY(${ROW*n}px)`})}
+let DN=0;
+function tick(ts){if(!playing)return;now=Math.min(1,now+(prev?Math.min(ts-prev,100):0)/LEN);prev=ts;paint();if(now>=1)stop();else raf=requestAnimationFrame(tick)}
+function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent=now>=1?'Replay':'Play'}
+function start(){cancelAnimationFrame(raf);prev=0;playing=true;$('play').textContent='Pause';raf=requestAnimationFrame(tick)}
+function menus(){if(S.met==='d'&&nod())S.met='o';
+  $('tier').innerHTML=T.map(t=>`<option>${t}</option>`).join('');$('pos').innerHTML=P.map(p=>`<option>${p}</option>`).join('');
+  $('met').innerHTML=Object.entries(M).map(([k,v])=>`<option value="${k}" ${k==='d'&&nod()?'disabled':''}>${v}</option>`).join('');
+  for(const i of['tier','pos','met'])$(i).value=S[i]}
+for(const i of['tier','pos','met'])$(i).onchange=e=>{S[i]=e.target.value;menus();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}tip();now=0;build();start()};
+$('play').onclick=()=>{if(playing)stop();else{if(now>=1){now=0;build()}start()}};
+function tip(a,X,Y){const t=$('tip');if(!a){t.style.display='none';return}t.innerHTML=`<b>${E(a.c.n)} ${a.c.o}</b><br>${E(a.c.c)}, ${a.c.y}<br>${fv(a.v)}, out ${fd(a.d)}${a.k&&a.was?`<br>Passed ${E(a.was.c.n)} ${a.was.c.o}`:''}`;t.style.display='block';const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,X+14))+'px';t.style.top=(Y+18+h>innerHeight?Y-h-12:Y+18)+'px'}
+for(const ev of['pointermove','click'])$('sv').addEventListener(ev,e=>{if(ev==='pointermove'&&e.pointerType==='touch')return;const i=e.target.dataset?.i;tip(i===undefined?null:G.vis[i],e.clientX,e.clientY)});
+$('sv').addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')tip()});addEventListener('scroll',()=>tip(),{passive:true});
+menus();
+fetch('cards.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{C=j;for(const c of C){c.t=T[c.o>=100?0:c.o>=90?1:c.o>=80?2:c.o>=70?3:c.o>=60?4:5];c.day=day(c.d)}D0=C[0].day;DN=C[C.length-1].day;D1=DN+4;
+  build();if(matchMedia('(prefers-reduced-motion:reduce)').matches){now=1;paint();stop()}else start();
+  let w=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==w){w=innerWidth;build()}});ro.observe(document.body)}).catch(()=>{$('who').textContent='The card data did not load. Reload to try again.'});
+}
+</script></body></html>
