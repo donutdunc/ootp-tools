@@ -53,8 +53,8 @@ let C=[],D0,D1,now=0,playing=false,raf=0,prev=0,G=null;
 const pit=p=>p==='SP'||p==='RP';
 const day=s=>Date.UTC(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8))/864e5,fd=d=>{const x=new Date(d*864e5);return MO[x.getUTCMonth()]+' '+x.getUTCDate()};
 const sur=n=>{const a=n.split(' ');let s=a.pop();if(/^(Jr\.?|Sr\.?|I+|IV)$/.test(s)&&a.length)s=a.pop();return s};
-// O = overall at the listed position, B = bat and baserunning only (DH), R / L = v righties / lefties
-const val=c=>{const p=S.pos,m=S.met;if(p==='DH')return pit(c.p)?null:m==='o'?c.B:c[m];return c.p!==p?null:m==='o'?c.O:c[m]};
+// O / R / L = overall, v righties, v lefties, all with baserunning and the glove at the listed position; B / BR / BL = the same without the glove (DH)
+const val=c=>{const p=S.pos,m=S.met;if(p==='DH')return pit(c.p)?null:c[{o:'B',R:'BR',L:'BL'}[m]];return c.p!==p?null:m==='o'?c.O:c[m]};
 const fv=v=>{const a=(Math.abs(v)/1e4).toFixed(3).replace(/^0/,'');return a};
 function build(){
   const g=pit(S.pos)?-1:1,sv=$('sv'),W=sv.clientWidth,H=sv.clientHeight,l=46,r=16,tp=24,bt=26;
