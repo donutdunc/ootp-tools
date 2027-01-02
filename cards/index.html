@@ -46,17 +46,16 @@ h2{font-size:16px;font-weight:800;font-stretch:112%;margin:10px 0 4px}
 <script>
 {
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const P=['C','1B','2B','3B','SS','LF','CF','RF','DH','SP','RP'],T=['Perfect','Diamond','Gold','Silver','Bronze','Iron'],M={o:'Overall',R:'Vs righties',L:'Vs lefties',d:'Defense'};
+const P=['C','1B','2B','3B','SS','LF','CF','RF','DH','SP','RP'],T=['Perfect','Diamond','Gold','Silver','Bronze','Iron'],M={o:'Overall',R:'Vs righties',L:'Vs lefties'};
 const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],LEN=36000,ROW=30,KEY='best-card-v2';
 const S={tier:'Perfect',pos:'SS',met:'o'};try{const q=JSON.parse(localStorage.getItem(KEY));if(T.includes(q.tier)&&P.includes(q.pos)&&M[q.met])Object.assign(S,q)}catch(e){}
 let C=[],D0,D1,now=0,playing=false,raf=0,prev=0,G=null;
-const pit=p=>p==='SP'||p==='RP',nod=()=>pit(S.pos)||S.pos==='DH';
+const pit=p=>p==='SP'||p==='RP';
 const day=s=>Date.UTC(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8))/864e5,fd=d=>{const x=new Date(d*864e5);return MO[x.getUTCMonth()]+' '+x.getUTCDate()};
 const sur=n=>{const a=n.split(' ');let s=a.pop();if(/^(Jr\.?|Sr\.?|I+|IV)$/.test(s)&&a.length)s=a.pop();return s};
-const val=c=>{const p=S.pos,m=S.met;if(pit(p)){if(c.p!==p)return null;return m==='o'?.65*c.R+.35*c.L:c[m]}
-  if(pit(c.p)||(p!=='DH'&&c.p!==p))return null;const f=p==='DH'?0:c.f[P.indexOf(p)];if(f===null)return null;
-  return m==='o'?.65*c.R+.35*c.L+c.u+f:m==='d'?f:c[m]};
-const fv=v=>{const a=(Math.abs(v)/1e4).toFixed(3).replace(/^0/,'');return S.met==='d'?(v<0?'−':'+')+a:a};
+// O = overall at the listed position, B = bat and baserunning only (DH), R / L = v righties / lefties
+const val=c=>{const p=S.pos,m=S.met;if(p==='DH')return pit(c.p)?null:m==='o'?c.B:c[m];return c.p!==p?null:m==='o'?c.O:c[m]};
+const fv=v=>{const a=(Math.abs(v)/1e4).toFixed(3).replace(/^0/,'');return a};
 function build(){
   const g=pit(S.pos)?-1:1,sv=$('sv'),W=sv.clientWidth,H=sv.clientHeight,l=46,r=16,tp=24,bt=26;
   const A=[];for(const c of C)if(T.indexOf(c.t)>=T.indexOf(S.tier)){const v=val(c);if(v!==null)A.push({c,v,q:v*g,d:c.day})}
@@ -107,9 +106,9 @@ let DN=0;
 function tick(ts){if(!playing)return;now=Math.min(1,now+(prev?Math.min(ts-prev,100):0)/LEN);prev=ts;paint();if(now>=1)stop();else raf=requestAnimationFrame(tick)}
 function stop(){playing=false;cancelAnimationFrame(raf);$('play').textContent=now>=1?'Replay':'Play'}
 function start(){cancelAnimationFrame(raf);prev=0;playing=true;$('play').textContent='Pause';raf=requestAnimationFrame(tick)}
-function menus(){if(S.met==='d'&&nod())S.met='o';
+function menus(){
   $('tier').innerHTML=T.map(t=>`<option>${t}</option>`).join('');$('pos').innerHTML=P.map(p=>`<option>${p}</option>`).join('');
-  $('met').innerHTML=Object.entries(M).map(([k,v])=>`<option value="${k}" ${k==='d'&&nod()?'disabled':''}>${v}</option>`).join('');
+  $('met').innerHTML=Object.entries(M).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   for(const i of['tier','pos','met'])$(i).value=S[i]}
 for(const i of['tier','pos','met'])$(i).onchange=e=>{S[i]=e.target.value;menus();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}tip();now=0;build();start()};
 $('play').onclick=()=>{if(playing)stop();else{if(now>=1){now=0;build()}start()}};
